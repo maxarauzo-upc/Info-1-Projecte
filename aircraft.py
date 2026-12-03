@@ -39,3 +39,9 @@ def SaveAircrafts(aircrafts, filename="aircrafts_end_of_day.txt"):
         f.write("CALLSIGN AC-TYPE AIRP\n")
         for a in aircrafts:
             f.write(f"{a.callsign} {a.type} {a.initial_airport}\n")
+
+if __name__ == "__main__":
+    flota = LoadAircrafts("Aircrafts.txt", "AircraftInitialPositions_A.txt")
+    print(f"Flota cargada: {len(flota)} aviones")
+    if flota:
+        print(f"Primer avión: {flota[0].callsign} ({flota[0].type}) en {flota[0].initial_airport}")
