@@ -1,3 +1,5 @@
+# APUNT PER AL CONTROL DEL DIA 11: Aquí defineixo l'objecte avió.
+# Té la matrícula (callsign), el model (type), els seients màxims (capacity) i on comença el dia (initial_airport).
 class Aircraft:
     def __init__(self, callsign, ac_type, capacity, initial_airport="LEBL"):
         self.callsign = callsign
@@ -5,6 +7,8 @@ class Aircraft:
         self.capacity = int(capacity)
         self.initial_airport = initial_airport
 
+# Aquesta funció llegeix Aircrafts.txt i creua les dades amb el fitxer de posicions inicials (A o B).
+# Ho faig amb un diccionari 'positions' per relacionar cada matrícula amb el seu aeroport d'inici.
 def LoadAircrafts(filename="Aircrafts.txt", pos_filename=None):
     aircrafts = []
     positions = {}
@@ -34,6 +38,7 @@ def LoadAircrafts(filename="Aircrafts.txt", pos_filename=None):
 
     return aircrafts
 
+# Això em serveix per generar el fitxer de final de dia amb on ha quedat aparcat cada avió per a l'endemà.
 def SaveAircrafts(aircrafts, filename="aircrafts_end_of_day.txt"):
     with open(filename, "w", encoding="utf-8") as f:
         f.write("CALLSIGN AC-TYPE AIRP\n")
@@ -42,6 +47,6 @@ def SaveAircrafts(aircrafts, filename="aircrafts_end_of_day.txt"):
 
 if __name__ == "__main__":
     flota = LoadAircrafts("Aircrafts.txt", "AircraftInitialPositions_A.txt")
-    print(f"Flota cargada: {len(flota)} aviones")
+    print(f"Flota carregada: {len(flota)} avions")
     if flota:
-        print(f"Primer avión: {flota[0].callsign} ({flota[0].type}) en {flota[0].initial_airport}")
+        print(f"Primer avió: {flota[0].callsign} ({flota[0].type}) a {flota[0].initial_airport}")

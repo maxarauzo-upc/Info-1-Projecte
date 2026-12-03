@@ -11,6 +11,8 @@ from airline import (Airline, LoadCosts, AssignFlightsAlgorithmA, AssignFlightsA
                      GenerateAircraftWorkplanPDF, GetEndOfDayLocations, PlotFlightsComparison, PlotAircraftRoutes)
 
 
+# APUNT PER AL CONTROL DEL DIA 11: Aquesta és la classe principal de la interfície gràfica amb Tkinter.
+# Organitzo la finestra en 4 parts: capçalera, barra de botons, targetes KPI superiors i pestanyes (Notebook).
 class AeroManagerExecutiveDashboard:
     def __init__(self, root):
         self.root = root
@@ -41,6 +43,7 @@ class AeroManagerExecutiveDashboard:
         self._build_notebook()
         self._build_footer()
 
+    # Aquí personalitzo l'estil de les pestanyes i les taules (Treeview) perquè tinguin un aspecte fosc professional.
     def _configure_styles(self):
         self.style = ttk.Style()
         self.style.theme_use("clam")
@@ -97,6 +100,7 @@ class AeroManagerExecutiveDashboard:
         tk.Label(author_box, text="Max Arauzo Peidró", font=("Segoe UI", 11, "bold"),
                  fg=self.C_TEXT, bg=self.C_CARD).pack(anchor="e")
 
+    # Barra superior amb el desplegable d'escenaris (A o B) i els botons per executar cada algorisme.
     def _build_toolbar(self):
         bar = tk.Frame(self.root, bg=self.C_BG, pady=12)
         bar.pack(fill="x", padx=24)
@@ -155,11 +159,12 @@ class AeroManagerExecutiveDashboard:
         card.value_label = lbl_v
         return card
 
+    # Aquí construeixo les 5 pestanyes principals de l'aplicació.
     def _build_notebook(self):
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill="both", expand=True, padx=24, pady=(0, 12))
 
-        # --- PESTAÑA 1: OPERACIONES ---
+        # Pestanya 1: Taula de vols amb filtre per estat
         f_fl = tk.Frame(self.notebook, bg=self.C_SURFACE)
         self.notebook.add(f_fl, text="  Operaciones y Asignaciones  ")
 
@@ -180,7 +185,7 @@ class AeroManagerExecutiveDashboard:
         self.tree_fl.pack(side="left", fill="both", expand=True)
         sc_fl.pack(side="right", fill="y")
 
-        # --- PESTAÑA 2: ANÁLISIS ECONÓMICO (A, B, C) ---
+        # Pestanya 2: Anàlisi econòmica (Ingressos, Salaris, Combustible, Taxes i Benefici Net de A, B i C)
         self.f_econ = tk.Frame(self.notebook, bg=self.C_SURFACE, padx=24, pady=20)
         self.notebook.add(self.f_econ, text="  Análisis Económico (A, B, C)  ")
 
@@ -219,7 +224,7 @@ class AeroManagerExecutiveDashboard:
             self.tree_econ.column(col, anchor="center", width=130)
         self.tree_econ.pack(fill="x", pady=6)
 
-        # --- PESTAÑA 3: FLOTA ---
+        # Pestanya 3: Flota d'avions
         f_ac = tk.Frame(self.notebook, bg=self.C_SURFACE)
         self.notebook.add(f_ac, text="  Flota de Aviones  ")
         self.tree_ac = ttk.Treeview(f_ac, columns=("Callsign", "Type", "Capacity", "Base"), show="headings")
@@ -231,7 +236,7 @@ class AeroManagerExecutiveDashboard:
         self.tree_ac.pack(side="left", fill="both", expand=True)
         sc_ac.pack(side="right", fill="y")
 
-        # --- PESTAÑA 4: AEROPUERTOS ---
+        # Pestanya 4: Aeroports i taxes
         f_ap = tk.Frame(self.notebook, bg=self.C_SURFACE)
         self.notebook.add(f_ap, text="  Aeropuertos y Tasas  ")
         self.tree_ap = ttk.Treeview(f_ap, columns=("Code", "Lon", "Lat", "Tax", "Description"), show="headings")
@@ -243,7 +248,7 @@ class AeroManagerExecutiveDashboard:
         self.tree_ap.pack(side="left", fill="both", expand=True)
         sc_ap.pack(side="right", fill="y")
 
-        # --- PESTAÑA 5: WORKPLAN PDF, MAPA Y FIN DE DÍA ---
+        # Pestanya 5: Generació de PDF per avió, mapa de rutes i fitxer de final de dia
         f_tools = tk.Frame(self.notebook, bg=self.C_SURFACE, padx=28, pady=24)
         self.notebook.add(f_tools, text="  Workplan PDF, Rutas y Fin de Día  ")
 
@@ -276,6 +281,7 @@ class AeroManagerExecutiveDashboard:
         tk.Label(footer, text="Project Aerolinea Informatica 1  |  Max Arauzo Peidró",
                  font=("Segoe UI", 8, "bold"), fg=self.C_MUTED, bg=self.C_SURFACE).pack(side="left", padx=24)
 
+    # Carrega tots els txt (Aircrafts, Posicions, Operations, Airports i costs) i refresca les taules.
     def load_data(self):
         try:
             pos_file = self.combo_pos_file.get()
@@ -306,6 +312,7 @@ class AeroManagerExecutiveDashboard:
         except Exception as e:
             messagebox.showerror("Error", f"Error al cargar datos: {e}")
 
+    # Buida i torna a omplir totes les taules de la interfície i les 4 targetes superiors cada vegada que canvia alguna dada.
     def update_tables(self):
         if not self.airline:
             return

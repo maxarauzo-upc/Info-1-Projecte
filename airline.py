@@ -1,8 +1,10 @@
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 from flight import TimeToMinutes, MinutesToTime, FlightDuration, ResetAssignments
 
+# APUNT PER AL CONTROL DEL DIA 11: La classe Airline agrupa la flota, els vols i els aeroports.
 class Airline:
     def __init__(self, name, fleet, operations, airports=None):
         self.name = name
@@ -10,6 +12,7 @@ class Airline:
         self.operations = operations
         self.airports = airports if airports is not None else {}
 
+# Llegeixo costs.txt per obtenir el preu del bitllet, el salari per vol i el combustible per minut (requisit V3).
 def LoadCosts(filename="costs.txt"):
     costs = {"TICKET": 120.0, "SALARY": 1500.0, "FUELPERMINUTE": 18.5}
     try:
@@ -22,6 +25,8 @@ def LoadCosts(filename="costs.txt"):
         pass
     return costs
 
+# ALGORISME A: Assigna com a màxim 1 vol per avió.
+# Condicions: que l'avió no estigui usat, que càpiguen els passatgers i que estigui a l'aeroport de sortida.
 def AssignFlightsAlgorithmA(airline):
     ResetAssignments(airline.operations)
     assigned_aircrafts = set()
@@ -34,6 +39,9 @@ def AssignFlightsAlgorithmA(airline):
                     assigned_aircrafts.add(aircraft.callsign)
                     break
 
+# ALGORISME B: Permet fer fins a 2 vols per avió sense retardar res.
+# Condició clau per al 2n vol: l'aeroport d'arribada del 1r vol ha de coincidir amb la sortida del 2n,
+# i entre l'arribada i la següent sortida han de passar com a mínim 120 minuts (2 hores).
 def AssignFlightsAlgorithmB(airline):
     ResetAssignments(airline.operations)
     aircraft_flights = {a.callsign: [] for a in airline.fleet}
@@ -60,11 +68,15 @@ def AssignFlightsAlgorithmB(airline):
                     assigned.append(flight)
                     break
 
+# ALGORISME C (Novetat V3): Millora l'algorisme B permetent retardar un 2n vol fins a 180 minuts.
+# Si un avió arriba a un aeroport però falten menys de 120 minuts per al següent vol (0 <= turnaround < 120),
+# calculo el retard necessari (120 - turnaround) i desplaço la sortida i l'arribada del 2n vol.
 def AssignFlightsAlgorithmC(airline, max_delay_minutes=180):
     ResetAssignments(airline.operations)
     aircraft_flights = {a.callsign: [] for a in airline.fleet}
 
     for flight in airline.operations:
+        # Primer intento assignar-lo com a 1r vol del dia sense retard
         for aircraft in airline.fleet:
             assigned = aircraft_flights[aircraft.callsign]
             if len(assigned) == 0:
@@ -76,6 +88,7 @@ def AssignFlightsAlgorithmC(airline, max_delay_minutes=180):
         if flight.assigned_aircraft is not None:
             continue
 
+        # Si no s'ha pogut, busco si pot ser el 2n vol d'algun avió (amb escala normal o aplicant retard)
         for aircraft in airline.fleet:
             assigned = aircraft_flights[aircraft.callsign]
             if len(assigned) == 1:
@@ -102,6 +115,10 @@ def AssignFlightsAlgorithmC(airline, max_delay_minutes=180):
                             assigned.append(flight)
                             break
 
+# CÀLCUL ECONÒMIC (V3): Recordar la fórmula per a l'examen!
+# Ingressos = passatgers * TICKET
+# Despeses = SALARY + (durada_vol * FUELPERMINUTE) + taxa_aeroport_sortida + taxa_aeroport_arribada
+# (Si un avió fa A->B i B->C, automàticament suma A, B dues vegades i C!).
 def CalculateFinancialMetrics(airline, costs=None):
     if costs is None:
         costs = LoadCosts("costs.txt")
@@ -134,6 +151,7 @@ def CalculateFinancialMetrics(airline, costs=None):
         "profit": total_income - total_expenses
     }
 
+# Aquesta funció simula A, B i C per treure la comparativa de beneficis i després deixa l'estat exactament com estava.
 def EvaluateAllAlgorithmsEconomics(airline, costs=None):
     if costs is None:
         costs = LoadCosts("costs.txt")
@@ -157,6 +175,7 @@ def EvaluateAllAlgorithmsEconomics(airline, costs=None):
 
     return {"Algoritmo A": res_a, "Algoritmo B": res_b, "Algoritmo C": res_c}
 
+# GENERADOR DE PDF (V3): Crea el full de ruta diari en anglès per a l'avió seleccionat fent servir PdfPages.
 def GenerateAircraftWorkplanPDF(airline, callsign, output_filename=None):
     aircraft = next((a for a in airline.fleet if a.callsign == callsign), None)
     assigned = [f for f in airline.operations if f.assigned_aircraft and f.assigned_aircraft.callsign == callsign]
@@ -169,51 +188,111 @@ def GenerateAircraftWorkplanPDF(airline, callsign, output_filename=None):
 
     with PdfPages(output_filename) as pdf:
         fig = plt.figure(figsize=(8.27, 11.69), facecolor='white')
-        ax = fig.add_subplot(111)
+        ax = fig.add_axes([0, 0, 1, 1])
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
         ax.axis('off')
 
-        ax.text(0.06, 0.94, "PROJECT AEROLINEA INFORMATICA 1 — PLAN DE TRABAJO DIARIO", fontsize=13, fontweight='bold', color='#0F172A')
-        ax.text(0.06, 0.91, f"Aeronave: {aircraft.callsign}  |  Modelo: {aircraft.type}  |  Capacidad: {aircraft.capacity} pax  |  Base: {aircraft.initial_airport}",
-                fontsize=10, color='#334155', fontweight='bold')
-        ax.plot([0.06, 0.94], [0.895, 0.895], color='#0284C7', linewidth=1.8)
+        ax.add_patch(patches.Rectangle((0, 0), 0.018, 1, facecolor='#0284C7', edgecolor='none'))
+        ax.add_patch(patches.Rectangle((0.018, 0.87), 0.982, 0.13, facecolor='#0F172A', edgecolor='none'))
+        ax.text(0.055, 0.955, "DAILY AIRCRAFT FLIGHT WORKPLAN", fontsize=17, fontweight='bold', color='#FFFFFF')
+        ax.text(0.055, 0.925, "Operations Control & Fleet Dispatch Schedule  |  Project Aerolinea Informatica 1",
+                fontsize=9.5, color='#38BDF8', fontweight='bold')
+        ax.text(0.055, 0.892, f"AIRCRAFT: {aircraft.callsign}    •    MODEL: {aircraft.type}    •    CAPACITY: {aircraft.capacity} SEATS    •    INITIAL BASE: {aircraft.initial_airport}",
+                fontsize=9, color='#CBD5E1', fontweight='bold')
 
-        y = 0.84
+        ax.add_patch(patches.FancyBboxPatch((0.72, 0.90), 0.23, 0.068, boxstyle="round,pad=0.008",
+                                            facecolor='#1E293B', edgecolor='#38BDF8', linewidth=1))
+        ax.text(0.935, 0.948, "PREPARED BY", fontsize=7, fontweight='bold', color='#38BDF8', ha='right')
+        ax.text(0.935, 0.922, "Max Arauzo Peidró", fontsize=10, fontweight='bold', color='#FFFFFF', ha='right')
+
+        ax.text(0.055, 0.835, "1. ASSIGNED FLIGHT ITINERARY & TURNAROUND SCHEDULE", fontsize=11, fontweight='bold', color='#0F172A')
+        ax.text(0.055, 0.812, f"This document details the official daily flight operations assigned to aircraft {aircraft.callsign}. "
+                             "All ground turnaround intervals comply with the mandatory 120-minute minimum safety buffer.",
+                fontsize=8.5, color='#475569')
+
+        y = 0.775
         total_pax = 0
         total_mins = 0
+        total_delay = 0
 
         for idx, f in enumerate(assigned, start=1):
             dur = FlightDuration(f)
             total_pax += f.passengers
             total_mins += dur
+            total_delay += f.delay_minutes
+            load_factor = (f.passengers / aircraft.capacity) * 100
 
             dep_ap = airline.airports.get(f.departure_airport)
             arr_ap = airline.airports.get(f.arrival_airport)
             dep_name = dep_ap.description if dep_ap and dep_ap.description else f.departure_airport
             arr_name = arr_ap.description if arr_ap and arr_ap.description else f.arrival_airport
-            delay_txt = f" [RETRASO: +{f.delay_minutes} min | Orig: {f.original_departure_time}]" if f.delay_minutes > 0 else " [EN HORA]"
 
-            ax.text(0.06, y, f"VUELO #{idx} — ID {f.id}{delay_txt}", fontsize=11.5, fontweight='bold', color='#0F172A')
-            y -= 0.03
-            ax.text(0.08, y, f"• Salida:   {f.departure_airport} ({dep_name}) — {f.departure_time}", fontsize=10, color='#1E293B')
-            y -= 0.025
-            ax.text(0.08, y, f"• Llegada:  {f.arrival_airport} ({arr_name}) — {f.arrival_time}", fontsize=10, color='#1E293B')
-            y -= 0.025
-            ax.text(0.08, y, f"• Carga:    {f.passengers} / {aircraft.capacity} pasajeros  |  Duración: {dur} min", fontsize=9.5, color='#475569')
-            y -= 0.045
+            card_h = 0.145
+            ax.add_patch(patches.FancyBboxPatch((0.055, y - card_h), 0.89, card_h, boxstyle="round,pad=0.006",
+                                                facecolor='#F8FAFC', edgecolor='#CBD5E1', linewidth=1))
+            accent_c = '#F59E0B' if f.delay_minutes > 0 else '#10B981'
+            ax.add_patch(patches.Rectangle((0.055, y - card_h), 0.008, card_h, facecolor=accent_c, edgecolor='none'))
 
-        ax.plot([0.06, 0.94], [y + 0.015, y + 0.015], color='#CBD5E1', linewidth=1)
-        ax.text(0.06, y - 0.01, "RESUMEN OPERACIONAL DE LA JORNADA", fontsize=11, fontweight='bold', color='#0F172A')
-        y -= 0.035
-        ax.text(0.08, y, f"• Vuelos operados: {len(assigned)}  |  Aeropuerto final: {assigned[-1].arrival_airport}", fontsize=10, color='#1E293B')
-        y -= 0.025
-        ax.text(0.08, y, f"• Total pasajeros: {total_pax} pax  |  Tiempo total en vuelo: {total_mins} min", fontsize=10, color='#1E293B')
-        ax.text(0.06, 0.04, "Max Arauzo Peidró — Project Aerolinea Informatica 1", fontsize=8.5, color='#64748B')
+            status_lbl = f"DELAYED +{f.delay_minutes} MIN (Orig. Dep: {f.original_departure_time})" if f.delay_minutes > 0 else "ON SCHEDULE"
+            ax.text(0.075, y - 0.025, f"LEG #{idx}  —  FLIGHT ID {f.id}", fontsize=11, fontweight='bold', color='#0F172A')
+            ax.text(0.93, y - 0.025, status_lbl, fontsize=8.5, fontweight='bold', color=accent_c, ha='right')
+
+            ax.text(0.075, y - 0.055, f"Departure:   {f.departure_airport} ({dep_name})", fontsize=9.5, fontweight='bold', color='#1E293B')
+            ax.text(0.93, y - 0.055, f"ETD: {f.departure_time} UTC", fontsize=9.5, fontweight='bold', color='#0284C7', ha='right')
+
+            ax.text(0.075, y - 0.082, f"Arrival:        {f.arrival_airport} ({arr_name})", fontsize=9.5, fontweight='bold', color='#1E293B')
+            ax.text(0.93, y - 0.082, f"ETA: {f.arrival_time} UTC", fontsize=9.5, fontweight='bold', color='#0284C7', ha='right')
+
+            ax.text(0.075, y - 0.115, f"Flight Duration: {dur} min   |   Booked Passengers: {f.passengers} / {aircraft.capacity} pax ({load_factor:.1f}% Load Factor)",
+                    fontsize=8.5, color='#475569')
+
+            if f.delay_minutes > 0:
+                ax.text(0.075, y - 0.135, f"Dispatch Note: Departure rescheduled by +{f.delay_minutes} min to guarantee the 120-min ground turnaround after Leg #1.",
+                        fontsize=8, style='italic', color='#B45309')
+
+            y -= (card_h + 0.028)
+
+            if idx < len(assigned):
+                next_f = assigned[idx]
+                arr_m = TimeToMinutes(f.arrival_time)
+                dep_m = TimeToMinutes(next_f.departure_time)
+                if dep_m < arr_m:
+                    dep_m += 24 * 60
+                turnaround = dep_m - arr_m
+
+                ax.add_patch(patches.FancyBboxPatch((0.12, y - 0.036), 0.76, 0.036, boxstyle="round,pad=0.004",
+                                                    facecolor='#EFF6FF', edgecolor='#93C5FD', linewidth=0.8))
+                ax.text(0.50, y - 0.023, f"GROUND TURNAROUND AT {f.arrival_airport}: {turnaround} MINUTES (Refueling, Boarding & Safety Checks)",
+                        fontsize=8, fontweight='bold', color='#1D4ED8', ha='center')
+                y -= 0.058
+
+        y -= 0.015
+        ax.text(0.055, y, "2. DAILY OPERATIONAL SUMMARY", fontsize=11, fontweight='bold', color='#0F172A')
+        y -= 0.015
+        sum_h = 0.13
+        ax.add_patch(patches.FancyBboxPatch((0.055, y - sum_h), 0.89, sum_h, boxstyle="round,pad=0.006",
+                                            facecolor='#F1F5F9', edgecolor='#94A3B8', linewidth=1))
+
+        ax.text(0.08, y - 0.030, f"• Total Operated Legs:  {len(assigned)} flight(s)", fontsize=9.5, fontweight='bold', color='#1E293B')
+        ax.text(0.52, y - 0.030, f"• End-of-Day Overnight Base:  {assigned[-1].arrival_airport}", fontsize=9.5, fontweight='bold', color='#1E293B')
+
+        ax.text(0.08, y - 0.062, f"• Total Airborne Time:  {total_mins} min ({total_mins/60:.2f} hrs)", fontsize=9.5, color='#334155')
+        ax.text(0.52, y - 0.062, f"• Total Passengers Carried:  {total_pax} pax", fontsize=9.5, color='#334155')
+
+        ax.text(0.08, y - 0.094, f"• Cumulative Schedule Delay:  {total_delay} min", fontsize=9.5, color='#334155')
+        ax.text(0.52, y - 0.094, f"• Dispatch Status:  APPROVED FOR FLIGHT", fontsize=9.5, fontweight='bold', color='#059669')
+
+        ax.plot([0.055, 0.945], [0.055, 0.055], color='#CBD5E1', linewidth=0.8)
+        ax.text(0.055, 0.035, "Project Aerolinea Informatica 1 — Automated Flight Dispatch System", fontsize=8, color='#64748B')
+        ax.text(0.945, 0.035, "Author: Max Arauzo Peidró", fontsize=8.5, fontweight='bold', color='#0F172A', ha='right')
 
         pdf.savefig(fig)
         plt.close(fig)
 
     return output_filename
 
+# Calcula en quin aeroport acaba cada avió al final de la jornada (si no ha volat, es queda a la seva base).
 def GetEndOfDayLocations(airline):
     locations = {}
     for aircraft in airline.fleet:
@@ -225,6 +304,7 @@ def GetEndOfDayLocations(airline):
             locations[aircraft.callsign] = aircraft.initial_airport
     return locations
 
+# Compta quants avions hi ha volant simultàniament en cadascuna de les 24 hores del dia.
 def _calculate_hourly_flights(flights_list):
     counts = [0] * 24
     for flight in flights_list:
@@ -237,6 +317,7 @@ def _calculate_hourly_flights(flights_list):
                 counts[hour] += 1
     return counts
 
+# Dibuixa el gràfic de barres comparant Programats vs Algorisme A, B i C per hores.
 def PlotFlightsComparison(airline):
     saved = [(f, f.assigned_aircraft, f.departure_time, f.arrival_time, f.delay_minutes) for f in airline.operations]
 
@@ -279,6 +360,7 @@ def PlotFlightsComparison(airline):
     fig.subplots_adjust(left=0.06, right=0.98, top=0.90, bottom=0.14)
     plt.show()
 
+# Dibuixa sobre un pla de coordenades (Longitud, Latitud) la ruta i les fletxes de direcció de l'avió escollit.
 def PlotAircraftRoutes(airline, callsign):
     assigned = [f for f in airline.operations if f.assigned_aircraft and f.assigned_aircraft.callsign == callsign]
     if not assigned:
@@ -351,4 +433,4 @@ if __name__ == "__main__":
 
     res = EvaluateAllAlgorithmsEconomics(al)
     for k, v in res.items():
-        print(f"{k}: {v['assigned']} vuelos | Beneficio: {v['profit']:.2f} €")
+        print(f"{k}: {v['assigned']} vols | Benefici: {v['profit']:.2f} €")
