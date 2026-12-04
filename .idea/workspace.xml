@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c2556deb-9769-4380-b5f7-6438296f3fed" name="Changes" comment="Versió 1+2+3">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Workplan_G-BAG.pdf" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/airline.py" beforeDir="false" afterPath="$PROJECT_DIR$/airline.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/costs.txt.txt" beforeDir="false" />
-    </list>
+    <list default="true" id="c2556deb-9769-4380-b5f7-6438296f3fed" name="Changes" comment="Versió 1+2+3" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -262,7 +257,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796379472265</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="Versió 1+2+3">
+      <option name="closed" value="true" />
+      <created>1796382171764</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1796382171764</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Versió 1+2+3">
+      <option name="closed" value="true" />
+      <created>1796382180489</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1796382180489</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
